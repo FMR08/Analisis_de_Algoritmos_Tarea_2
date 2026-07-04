@@ -1,3 +1,4 @@
+
 INF = float("inf")
 
 
@@ -24,3 +25,4 @@ class Graph:
         
         for edge in self.edges:
             print(edge)
+    
