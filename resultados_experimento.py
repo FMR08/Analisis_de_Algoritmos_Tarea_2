@@ -50,50 +50,32 @@ def load_results(filename):
         floyd_std
     )
 
+
 def theoretical_fw(ns, last_time):
-
+    # Floyd-Warshall es O(n^3) sin importar la densidad del grafo.
     c = last_time / (ns[-1] ** 3)
-
-    return [
-
-        c * (x ** 3)
-
-        for x in ns
-
-    ]
+    return [c * (x ** 3) for x in ns]
 
 
-def theoretical_bf_sparse(ns, last_time):
+def theoretical_bf(ns, last_time, power):
+    # Algoritmo Base: O(n^2 * m). power=3 si m=O(n) (disperso),
+    # power=4 si m=O(n^2) (denso, completo, aleatorio).
+    c = last_time / (ns[-1] ** power)
+    return [c * (x ** power) for x in ns]
 
-    c = last_time / (ns[-1] ** 3)
-
-    return [
-
-        c * (x ** 3)
-
-        for x in ns
-
-    ]
-
-
-def theoretical_bf_dense(ns, last_time):
-
-    c = last_time / (ns[-1] ** 4)
-
-    return [
-
-        c * (x ** 4)
-
-        for x in ns
-
-    ]
 
 def make_graph(csv_file,
                title,
                output_image,
-               dense=False):
+               bf_power):
+    """
+    bf_power: exponente teórico del Algoritmo Base para este tipo de
+    grafo, según su densidad de aristas m:
+      - bf_power=3 cuando m=O(n)   (grafo disperso)
+      - bf_power=4 cuando m=O(n^2) (grafo denso, completo o aleatorio)
+    """
 
-    (n,bf,bf_std,fw,fw_std) = load_results(csv_file)
+    (n, bf, bf_std, fw, fw_std) = load_results(csv_file)
 
     plt.figure(figsize=(9, 6))
 
@@ -115,37 +97,21 @@ def make_graph(csv_file,
         label="Floyd-Warshall"
     )
 
-    if dense:
-
-        bf_theory = theoretical_bf_dense(
-            n,
-            bf[-1]
-        )
-
-    else:
-
-        bf_theory = theoretical_bf_sparse(
-            n,
-            bf[-1]
-        )
-
-    fw_theory = theoretical_fw(
-        n,
-        fw[-1]
-    )
+    bf_theory = theoretical_bf(n, bf[-1], bf_power)
+    fw_theory = theoretical_fw(n, fw[-1])
 
     plt.plot(
         n,
         bf_theory,
         "--",
-        label="Bellman (teórico)"
+        label=f"Bellman (teórico, O(n^{bf_power}))"
     )
 
     plt.plot(
         n,
         fw_theory,
         "--",
-        label="Floyd (teórico)"
+        label="Floyd (teórico, O(n^3))"
     )
 
     plt.title(title)
@@ -169,34 +135,41 @@ def make_graph(csv_file,
 
     print(f"Generado {output_image}")
 
+
 def main():
 
+    # sparse_graph: m = O(n) -> Algoritmo Base es O(n^3)
     make_graph(
         "results_sparse.csv",
         "Grafos dispersos",
         "graph_sparse.png",
-        dense=False
+        bf_power=3
     )
 
+    # dense_graph (densidad 0.75): m = O(n^2) -> Algoritmo Base es O(n^4)
     make_graph(
         "results_dense.csv",
         "Grafos densos",
         "graph_dense.png",
-        dense=True
+        bf_power=4
     )
 
+    # complete_graph: m = O(n^2) -> Algoritmo Base es O(n^4)
     make_graph(
         "results_complete.csv",
         "Grafos completos",
         "graph_complete.png",
-        dense=True
+        bf_power=4
     )
 
+    # random_graph (densidad 0.4): m = O(n^2) -> Algoritmo Base es O(n^4)
+    # (antes se usaba dense=False para este caso, dibujando por error
+    # una curva teórica O(n^3) que no corresponde a la densidad real)
     make_graph(
         "results_random.csv",
         "Grafos aleatorios",
         "graph_random.png",
-        dense=False
+        bf_power=4
     )
 
     print()

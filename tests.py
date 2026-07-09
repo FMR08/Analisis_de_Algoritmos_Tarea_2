@@ -77,6 +77,26 @@ def test_negative_edges():
     compare_algorithms(graph, expected)
 
 
+def test_negative_cycle():
+
+    graph = Graph(3)
+
+    graph.add_edge(0, 1, 1)
+    graph.add_edge(1, 2, -3)
+    graph.add_edge(2, 0, 1)
+
+    raised = False
+    try:
+        all_pairs_bellman_ford(graph)
+    except ValueError:
+        raised = True
+
+    assert raised, "Bellman-Ford no detectó el ciclo negativo."
+
+    fw = floyd_warshall(graph)
+    assert fw[0][0] < 0, "Floyd-Warshall no refleja el ciclo negativo en la diagonal."
+
+
 def test_multiple_paths():
     graph = Graph(4)
 
@@ -121,6 +141,7 @@ if __name__ == "__main__":
     test_basic_graph()
     test_disconnected_graph()
     test_negative_edges()
+    test_negative_cycle()
     test_multiple_paths()
     test_complete_graph()
 
